@@ -713,7 +713,17 @@ def main():
             variant = 1
     if variant not in LEADS:
         variant = 1
-    out = os.environ.get("MAKEFUN_OUTPUT_DIR") or "/output/entry.png"
+    out_dir = os.environ.get("MAKEFUN_OUTPUT_DIR")
+    if out_dir:
+        # The grader sets MAKEFUN_OUTPUT_DIR to the output DIRECTORY
+        # (/output); local runs may pass a full file path instead.
+        out = (out_dir if out_dir.endswith(".png")
+               else os.path.join(out_dir, "entry.png"))
+    else:
+        out = "/output/entry.png"
+    parent = os.path.dirname(out)
+    if parent:
+        os.makedirs(parent, exist_ok=True)
     cv = render(variant)
     size = cv.save_png(out)
     import hashlib
